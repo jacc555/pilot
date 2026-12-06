@@ -90,14 +90,14 @@ section.on{display:grid;gap:5px}
   </div>
   <div id="setDec" style="display:none">
     <label>Sieć</label>
-    <div class="seg" style="margin-top:0"><button id="mHome">Domowa</button><button id="mZt">ZeroTier</button></div>
+    <div class="seg" style="margin-top:0"><button id="mAuto">Auto</button><button id="mHome">Domowa</button><button id="mZt">ZeroTier</button></div>
     <label for="ipHome">Adres IP dekodera – sieć domowa</label>
     <input type="text" id="ipHome" inputmode="decimal" placeholder="np. 192.168.1.60" autocomplete="off">
     <label for="ipZt">Adres IP dekodera – ZeroTier</label>
     <input type="text" id="ipZt" inputmode="decimal" placeholder="np. 10.147.17.20" autocomplete="off">
     <label for="macDec">Adres MAC dekodera (opcjonalnie, do budzenia z głębokiego standby)</label>
     <input type="text" id="macDec" autocomplete="off">
-    <p>Port wpisz tylko wtedy, gdy interfejs webowy dekodera (OpenWebif) działa na innym niż 80, np. 192.168.1.60:8080. Jeśli strona dekodera otwiera się w przeglądarce bez numeru portu, nic nie dopisuj.</p>
+    <p>Tryb Auto sam wybiera sieć: najpierw sprawdza adres domowy, a jeśli dekoder nie odpowiada, używa adresu ZeroTier (wtedy ZeroTier na telefonie musi być włączony). Port wpisz tylko wtedy, gdy interfejs webowy dekodera (OpenWebif) działa na innym niż 80, np. 192.168.1.60:8080. Jeśli strona dekodera otwiera się w przeglądarce bez numeru portu, nic nie dopisuj.</p>
   </div>
   <div class="seg" style="margin-top:14px"><button id="chkUpd">Sprawdź aktualizacje</button></div>
   <p id="ver"></p>
@@ -199,12 +199,12 @@ buildTv();buildSheet();buildDec();
 
 /* ---------- stan i ustawienia ---------- */
 let tab='tv';
-let cfg=Object.assign({tvIp:'',tvMac:'',decHome:'',decZt:'',decMac:'',decMode:'home'},JSON.parse(A.getCfg()||'{}'));
+let cfg=Object.assign({tvIp:'',tvMac:'',decHome:'',decZt:'',decMac:'',decMode:'auto'},JSON.parse(A.getCfg()||'{}'));
 const state={tv:['','Nie połączono'],dec:['','Nie sprawdzono']};
 function paint(){const s=state[tab];$('#dot').className='dot '+s[0];$('#stat').textContent=s[1]}
-window.onStatus=(d,c,t)=>{state[d]=[c,t];if(d===tab)paint()};
+window.onStatus=(d,c,t)=>{if(d==='all'){toast(t);return}state[d]=[c,t];if(d===tab)paint()};
 function fill(){$('#ipTv').value=cfg.tvIp;$('#macTv').value=cfg.tvMac;$('#ipHome').value=cfg.decHome;$('#ipZt').value=cfg.decZt;$('#macDec').value=cfg.decMac;
-  $('#mHome').classList.toggle('on',cfg.decMode!=='zt');$('#mZt').classList.toggle('on',cfg.decMode==='zt')}
+  $('#mAuto').classList.toggle('on',cfg.decMode==='auto');$('#mHome').classList.toggle('on',cfg.decMode==='home');$('#mZt').classList.toggle('on',cfg.decMode==='zt')}
 window.onCfg=j=>{try{Object.assign(cfg,JSON.parse(j))}catch(e){};fill()};
 const save=()=>A.setCfg(JSON.stringify(cfg));
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
@@ -213,6 +213,7 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show')
   $(s).onchange=e=>{cfg[k]=e.target.value.trim();save();if(k.startsWith('dec')&&k!=='decMac')A.decPing()}});
 $('#reTv').onclick=()=>{save();A.tvConnect()};
 $('#wakeTv').onclick=()=>{save();A.tvWake()};
+$('#mAuto').onclick=()=>{cfg.decMode='auto';save();fill();A.decPing()};
 $('#mHome').onclick=()=>{cfg.decMode='home';save();fill();A.decPing()};
 $('#mZt').onclick=()=>{cfg.decMode='zt';save();fill();A.decPing()};
 
@@ -242,7 +243,7 @@ document.addEventListener('pointerdown',e=>{
 });
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,stop));
 document.addEventListener('contextmenu',e=>e.preventDefault());
-$('#all').onpointerdown=()=>{A.haptic();A.tvPower();A.decPower();toast('TV i dekoder: włącz/wyłącz')};
+$('#all').onpointerdown=()=>{A.haptic();A.allPower()};
 
 /* ---------- karty i ustawienia ---------- */
 function showTab(t){
