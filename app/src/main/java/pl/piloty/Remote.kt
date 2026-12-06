@@ -10,6 +10,7 @@ import okhttp3.WebSocketListener
 import org.json.JSONObject
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
+import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLContext
@@ -58,10 +59,15 @@ class Remote(
             .pingInterval(15, TimeUnit.SECONDS)
             .build()
     }
+    private val tvQuick: OkHttpClient by lazy {
+        tvHttp.newBuilder().readTimeout(4, TimeUnit.SECONDS).callTimeout(5, TimeUnit.SECONDS).build()
+    }
     private val decHttp = OkHttpClient.Builder()
         .connectTimeout(2500, TimeUnit.MILLISECONDS)
         .readTimeout(4, TimeUnit.SECONDS)
         .build()
+    private val probeHttp = decHttp.newBuilder()
+        .connectTimeout(1200, TimeUnit.MILLISECONDS).readTimeout(1500, TimeUnit.MILLISECONDS).build()
 
     init {
         loop.scheduleWithFixedDelay({ try { tick() } catch (e: Exception) {} }, 1, 1, TimeUnit.SECONDS)
@@ -70,7 +76,7 @@ class Remote(
     // ---------- ustawienia ----------
     private val keys = listOf("tvIp", "tvMac", "decHome", "decZt", "decMac", "decMode")
     private fun tvIp(): String = (prefs.getString("tvIp", "") ?: "").trim().substringBefore(':')
-    private fun cfg(k: String): String = prefs.getString(k, if (k == "decMode") "home" else "") ?: ""
+    private fun cfg(k: String): String = prefs.getString(k, if (k == "decMode") "auto" else "") ?: ""
 
     fun getCfg(): String {
         val o = JSONObject()
@@ -160,10 +166,10 @@ class Remote(
     }
 
     /** Pobiera MAC (zapisuje, jeśli brak) i stan zasilania TV z REST API. */
-    private fun fetchInfo(): String {
+    private fun fetchInfo(): String? {
         val ip = tvIp()
         return try {
-            val r = tvHttp.newCall(Request.Builder().url("http://$ip:8001/api/v2/").build()).execute()
+            val r = tvQuick.newCall(Request.Builder().url("http://$ip:8001/api/v2/").build()).execute()
             r.use {
                 val d = JSONObject(it.body?.string() ?: "{}").optJSONObject("device") ?: return ""
                 val mac = d.optString("wifiMac")
@@ -173,7 +179,12 @@ class Remote(
                 }
                 d.optString("PowerState")
             }
-        } catch (e: Exception) { "" }
+        } catch (e: Exception) { null }
+    }
+
+    private fun tvIsOn(): Boolean {
+        val p = fetchInfo() ?: return false
+        return p == "on" || (p.isEmpty() && connected)
     }
 
     private fun afterConnect() {
@@ -250,36 +261,98 @@ class Remote(
     }
 
     // ---------- Dekoder ----------
-    private fun decIp(): String = (if (cfg("decMode") == "zt") cfg("decZt") else cfg("decHome")).trim()
+    @Volatile private var decCache = ""
+    @Volatile private var decCacheAt = 0L
 
-    private fun decRequest(path: String): Boolean {
-        val ip = decIp()
-        if (ip.isEmpty()) { setDec("bad", "Podaj adres IP dekodera w ustawieniach"); return false }
-        return try {
-            decHttp.newCall(Request.Builder().url("http://$ip$path").build()).execute().use { r ->
-                if (r.code == 401) { setDec("bad", "Dekoder wymaga hasła (OpenWebif)"); false }
-                else { setDec("ok", "Dekoder odpowiada"); true }
-            }
-        } catch (e: Exception) {
-            setDec("bad", "Brak połączenia z dekoderem"); false
-        }
+    private fun probe(ip: String): Boolean = try {
+        probeHttp.newCall(Request.Builder().url("http://$ip/api/about").build()).execute().use { true }
+    } catch (e: Exception) { false }
+
+    /** Tryb "auto": najpierw adres domowy, potem ZeroTier; wynik pamiętany 30 s. */
+    private fun decIp(): String {
+        val mode = cfg("decMode")
+        val home = cfg("decHome").trim(); val zt = cfg("decZt").trim()
+        if (mode == "home") return home
+        if (mode == "zt") return zt
+        val now = System.currentTimeMillis()
+        if (decCache.isNotEmpty() && now - decCacheAt < 30000) return decCache
+        val cands = listOf(home, zt).filter { it.isNotEmpty() }
+        for (c in cands) if (probe(c)) { decCache = c; decCacheAt = now; return c }
+        return cands.firstOrNull() ?: ""
     }
 
-    fun decKey(code: String) { exec.execute { decRequest("/api/remotecontrol?command=$code") } }
+    private fun decLabel(ip: String): String = when {
+        ip.isEmpty() -> ""
+        ip == cfg("decHome").trim() -> " (domowa)"
+        ip == cfg("decZt").trim() -> " (ZeroTier)"
+        else -> ""
+    }
 
-    fun decPower() {
-        exec.execute {
-            if (!decRequest("/api/remotecontrol?command=116")) {
-                val mac = cfg("decMac")
-                if (mac.isNotEmpty()) {
-                    Wol.send(mac, decIp())
-                    setDec("wait", "Wysłano sygnał WoL do dekodera")
+    private fun decConfigured() = cfg("decHome").isNotBlank() || cfg("decZt").isNotBlank()
+
+    /** Zwraca treść odpowiedzi albo null, gdy dekoder nie odpowiada. Przy błędzie próbuje jeszcze raz z ponownym wyborem sieci. */
+    private fun decCall(path: String): String? {
+        repeat(2) {
+            val ip = decIp()
+            if (ip.isEmpty()) { setDec("bad", "Podaj adres IP dekodera w ustawieniach"); return null }
+            try {
+                decHttp.newCall(Request.Builder().url("http://$ip$path").build()).execute().use { r ->
+                    if (r.code == 401) { setDec("bad", "Dekoder wymaga hasła (OpenWebif)"); return null }
+                    val body = r.body?.string() ?: ""
+                    setDec("ok", "Dekoder odpowiada" + decLabel(ip))
+                    return body
                 }
+            } catch (e: Exception) { decCache = "" }
+        }
+        setDec("bad", "Brak połączenia z dekoderem")
+        return null
+    }
+
+    private fun decIsOn(): Boolean {
+        val b = decCall("/api/powerstate") ?: return false
+        return try { !JSONObject(b).optBoolean("instandby", false) } catch (e: Exception) { true }
+    }
+
+    private fun decWoLFallback() {
+        val mac = cfg("decMac")
+        if (mac.isNotEmpty()) { Wol.send(mac, decIp()); setDec("wait", "Wysłano sygnał WoL do dekodera") }
+    }
+
+    private fun decWakeUp() { if (decCall("/api/powerstate?newstate=4") == null) decWoLFallback() }
+    private fun decStandby() { decCall("/api/powerstate?newstate=5") }
+
+    fun decKey(code: String) { exec.execute { decCall("/api/remotecontrol?command=$code") } }
+
+    fun decPower() { exec.execute { if (decCall("/api/remotecontrol?command=116") == null) decWoLFallback() } }
+
+    fun decPing() { exec.execute { decCall("/api/about") } }
+
+    /**
+     * Jeden przycisk dla obu urządzeń: sprawdza, co jest włączone.
+     * Jeśli któreś jest wyłączone – włącza tylko to (działające zostawia). Jeśli oba działają – wyłącza oba.
+     */
+    fun allPower() {
+        exec.execute {
+            val useTv = tvIp().isNotEmpty()
+            val useDec = decConfigured()
+            if (!useTv && !useDec) { notify("all", "", "Podaj adresy IP w ustawieniach"); return@execute }
+            notify("all", "", "Sprawdzam, co jest włączone…")
+            val f1 = exec.submit(Callable { !useTv || tvIsOn() })
+            val f2 = exec.submit(Callable { !useDec || decIsOn() })
+            val tvOn = f1.get(); val decOn = f2.get()
+            if (tvOn && decOn) {
+                notify("all", "", "Wyłączam " + listOfNotNull(if (useTv) "TV" else null, if (useDec) "dekoder" else null).joinToString(" i "))
+                if (useTv) tvKey("KEY_POWER")
+                if (useDec) decStandby()
+            } else {
+                val what = listOfNotNull(if (!tvOn) "TV" else null, if (!decOn) "dekoder" else null).joinToString(" i ")
+                val rest = if (useTv && useDec && (tvOn || decOn)) (if (tvOn) " (TV już działa)" else " (dekoder już działa)") else ""
+                notify("all", "", "Włączam $what$rest")
+                if (!tvOn) wake()
+                if (!decOn) decWakeUp()
             }
         }
     }
-
-    fun decPing() { exec.execute { decRequest("/api/about") } }
 
     fun irPower(): Boolean = Ir.samsungPower(ctx)
     fun hasIr(): Boolean = Ir.has(ctx)

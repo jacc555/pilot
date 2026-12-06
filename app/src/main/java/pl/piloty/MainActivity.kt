@@ -58,6 +58,7 @@ class MainActivity : Activity() {
         @JavascriptInterface fun tvConnect() { remote.close(); remote.connect(true) }
         @JavascriptInterface fun decKey(c: String) { remote.decKey(c) }
         @JavascriptInterface fun decPower() { remote.decPower() }
+        @JavascriptInterface fun allPower() { remote.allPower() }
         @JavascriptInterface fun decPing() { remote.decPing() }
     }
 }
