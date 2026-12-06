@@ -69,6 +69,7 @@ class Remote(
 
     // ---------- ustawienia ----------
     private val keys = listOf("tvIp", "tvMac", "decHome", "decZt", "decMac", "decMode")
+    private fun tvIp(): String = (prefs.getString("tvIp", "") ?: "").trim().substringBefore(':')
     private fun cfg(k: String): String = prefs.getString(k, if (k == "decMode") "home" else "") ?: ""
 
     fun getCfg(): String {
@@ -79,11 +80,11 @@ class Remote(
 
     fun setCfg(json: String) {
         val o = try { JSONObject(json) } catch (e: Exception) { return }
-        val oldIp = cfg("tvIp")
+        val oldIp = tvIp()
         val ed = prefs.edit()
         keys.forEach { if (o.has(it)) ed.putString(it, o.optString(it).trim()) }
         ed.apply()
-        if (oldIp != cfg("tvIp")) {
+        if (oldIp != tvIp()) {
             prefs.edit().remove("tvToken").apply()
             close()
             if (visible) connect(true)
@@ -102,7 +103,7 @@ class Remote(
     // ---------- TV Samsung ----------
     @Synchronized
     fun connect(manual: Boolean) {
-        val ip = cfg("tvIp")
+        val ip = tvIp()
         if (ip.isEmpty()) { setTv("bad", "Podaj adres IP TV w ustawieniach"); return }
         if (connected || connecting) return
         connecting = true
@@ -160,7 +161,7 @@ class Remote(
 
     /** Pobiera MAC (zapisuje, jeśli brak) i stan zasilania TV z REST API. */
     private fun fetchInfo(): String {
-        val ip = cfg("tvIp")
+        val ip = tvIp()
         return try {
             val r = tvHttp.newCall(Request.Builder().url("http://$ip:8001/api/v2/").build()).execute()
             r.use {
@@ -227,7 +228,7 @@ class Remote(
 
     private fun burst() {
         lastWol = System.currentTimeMillis()
-        val mac = cfg("tvMac"); val ip = cfg("tvIp")
+        val mac = cfg("tvMac"); val ip = tvIp()
         if (mac.isEmpty()) {
             setTv("bad", "Brak adresu MAC TV – połącz raz przy włączonym TV albo wpisz go w ustawieniach")
             return
@@ -238,7 +239,7 @@ class Remote(
     private fun tick() {
         if (!visible) return
         val now = System.currentTimeMillis()
-        val ip = cfg("tvIp")
+        val ip = tvIp()
         val gap = if (wakeUntil > now) 1200 else 5000
         if (!connected && !connecting && ip.isNotEmpty() && now - lastAttempt > gap) connect(false)
         if (!connected && wakeUntil > now && now - lastWol > 3500) burst()

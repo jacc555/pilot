@@ -8,53 +8,55 @@
 :root{--bg:#14161a;--pan:#1f2227;--key:#2b2f36;--txt:#e8eaed;--dim:#8b919b;--ac:#3a9bff;--ok:#38c172;--bad:#e5484d}
 body[data-tab=dec]{--ac:#ff7a3d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;background:var(--bg);color:var(--txt);font:500 15px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.app{max-width:440px;margin:0 auto;padding:0 12px 24px}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px}
-.top{display:flex;gap:8px;align-items:stretch}
-.tabs{flex:1;display:flex;gap:6px;background:var(--pan);padding:5px;border-radius:16px}
-.tab{flex:1;border:0;border-radius:12px;padding:12px 6px;background:transparent;color:var(--dim);font:inherit;font-weight:600}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--txt);font:500 clamp(11px,1.9vh,15px)/1.15 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{height:100%;max-width:440px;margin:0 auto;padding:0 8px 8px;display:flex;flex-direction:column}
+header{flex:none;padding:6px 0 4px}
+.top{display:flex;gap:6px}
+.tabs{flex:1;display:flex;gap:4px;background:var(--pan);padding:3px;border-radius:14px}
+.tab{flex:1;border:0;border-radius:11px;padding:9px 4px;background:transparent;color:var(--dim);font:inherit;font-weight:600}
 .tab.on{background:var(--ac);color:#fff}
-.all{width:52px;border:0;border-radius:16px;background:#c8372d;color:#fff;font-size:22px;touch-action:manipulation;box-shadow:0 2px 0 #0c0d10}
+.all{width:48px;border:0;border-radius:14px;background:#c8372d;color:#fff;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
 .all:active,.all.on{filter:brightness(1.3);transform:scale(.96)}
-.bar{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 0;color:var(--dim);font-size:13px}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:5px 4px 0;color:var(--dim);font-size:12px}
 .bar>span{flex:1;min-width:0}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--dim);margin-right:7px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dim);margin-right:6px}
 .dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.wait{background:#f5a524}
-.gear{border:0;background:transparent;color:var(--txt);font-size:20px;padding:4px 8px}
-.set{display:none;background:var(--pan);border-radius:16px;padding:12px;margin:8px 0;font-size:13px;color:var(--dim)}
-.set.open{display:block}
+.gear{border:0;background:transparent;color:var(--txt);font-size:18px;padding:0 6px}
+.set{display:none;background:var(--pan);border-radius:16px;padding:12px;margin:6px 0;font-size:13px;color:var(--dim)}
+.app.st .set{display:block;flex:1;min-height:0;overflow:auto}
+.app.st section{display:none!important}
 .set label{display:block;margin:10px 0 4px}
-.set input[type=text]{width:100%;padding:11px;border-radius:10px;border:1px solid #3a3f48;background:var(--bg);color:var(--txt);font:inherit;user-select:text;-webkit-user-select:text}
+.set input[type=text]{width:100%;padding:11px;border-radius:10px;border:1px solid #3a3f48;background:var(--bg);color:var(--txt);font:inherit;font-size:14px;user-select:text;-webkit-user-select:text}
 .seg{display:flex;gap:6px;margin-top:8px}
 .seg button{flex:1;border:1px solid #3a3f48;background:var(--bg);color:var(--txt);border-radius:10px;padding:11px;font:inherit}
 .seg button.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .set p{margin:8px 0 0;line-height:1.4}
-section{display:none;padding-top:6px}
-section.on{display:block}
-.row{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px;margin-bottom:8px}
-.k{border:0;border-radius:14px;background:var(--key);color:var(--txt);font:inherit;min-height:48px;padding:6px 4px;box-shadow:0 2px 0 #0c0d10;touch-action:manipulation}
+section{display:none;flex:1;min-height:0}
+section.on{display:grid;gap:5px}
+.row{display:grid;gap:5px;min-height:0}
+.k{border:0;border-radius:11px;background:var(--key);color:var(--txt);font:inherit;min-height:0;height:100%;padding:0 2px;box-shadow:0 2px 0 #0c0d10;touch-action:manipulation;display:flex;align-items:center;justify-content:center}
 .k.on,.k:active{transform:translateY(1px) scale(.97);filter:brightness(1.35)}
+.k svg{width:1.5em;height:1.5em}
 .k.pw{background:#c8372d;color:#fff}
-.k.sm{font-size:13px;min-height:42px}
-.k.rd{background:#d9532b}.k.gn{background:#2f9e57}.k.yl{background:#d9b72b}.k.bl{background:#3a8fe0}.k.rec{color:#ff5a4d}
+.k.g{background:#aeb3ba;color:#111}
+.k.rd{background:#d9372b}.k.gn{background:#1f8a3a}.k.yl{background:#e6d21a}.k.bl{background:#2a3fd0}.k.rec{color:#ff3b30}
 .k.net{color:#e50914;font-weight:800;letter-spacing:.5px}.k.yt{font-weight:700}
-.k.num{border-radius:50%;aspect-ratio:1;min-height:0;font-size:20px;background:#3b4048;width:100%;max-width:74px;justify-self:center}
-.pad{width:230px;height:230px;margin:10px auto 14px;border-radius:50%;background:var(--ac);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center;box-shadow:inset 0 0 40px rgba(0,0,0,.25)}
-.pad button{border:0;background:transparent;color:#0a1a2b;font-size:26px;width:100%;height:100%;border-radius:50%;touch-action:manipulation}
+.padw{display:flex;justify-content:center;min-height:0}
+.pad{height:100%;aspect-ratio:1;border-radius:50%;background:var(--ac);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);box-shadow:inset 0 0 30px rgba(0,0,0,.25)}
+.pad button{border:0;background:transparent;color:#0a1a2b;font-size:clamp(16px,3.4vh,26px);padding:0;min-width:0;min-height:0;border-radius:50%;touch-action:manipulation}
 .pad button:active,.pad button.on{background:rgba(255,255,255,.28)}
-.pad .okb{width:82px;height:82px;border:2px solid rgba(10,26,43,.55);font-size:19px;font-weight:700}
-.mid{display:grid;grid-template-columns:76px 1fr 76px;gap:8px;margin-bottom:8px}
-.rock{background:var(--key);border-radius:38px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 2px 0 #0c0d10}
-.rock button{flex:1;border:0;background:transparent;color:var(--txt);font-size:26px;min-height:62px;touch-action:manipulation}
+.pad .okb{margin:7%;border:2px solid rgba(10,26,43,.55);font-size:clamp(13px,2.4vh,19px);font-weight:700}
+.mid{display:grid;grid-template-columns:62px 1fr 62px;gap:5px;min-height:0}
+.rock{background:var(--key);border-radius:32px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 2px 0 #0c0d10;min-height:0}
+.rock button{flex:1;min-height:0;border:0;background:transparent;color:var(--txt);font-size:clamp(18px,3.2vh,26px);touch-action:manipulation}
 .rock button:active,.rock button.on{background:#444a54}
-.rock span{text-align:center;color:var(--dim);font-size:13px;padding:2px 0}
-.stack{display:flex;flex-direction:column;gap:8px;justify-content:center}
-details{margin-bottom:8px}
-summary{list-style:none;text-align:center;padding:12px;background:var(--pan);border-radius:14px;color:var(--dim)}
-summary::-webkit-details-marker{display:none}
-details .row{margin-top:10px}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;color:#fff;padding:9px 14px;border-radius:12px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+.rock span{text-align:center;color:var(--dim);font-size:11px;padding:1px 0}
+.stack{display:grid;grid-template-rows:1fr 1fr;gap:5px;min-height:0}
+.sheet{display:none;position:fixed;inset:0;background:#000a;z-index:15;align-items:flex-end}
+.sheet.open{display:flex}
+.sheetin{width:100%;max-width:440px;margin:0 auto;background:var(--pan);border-radius:22px 22px 0 0;padding:14px 12px 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sheetin .k{height:clamp(46px,8vh,64px);font-size:22px;border-radius:14px}
+.toast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#000c;color:#fff;padding:9px 14px;border-radius:12px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center;z-index:30}
 .toast.show{opacity:1}
 .modal{display:none;position:fixed;inset:0;background:#000a;z-index:20;align-items:center;justify-content:center;padding:20px}
 .modal.open{display:flex}
@@ -65,14 +67,14 @@ details .row{margin-top:10px}
 </style>
 </head>
 <body data-tab="tv">
-<div class="app">
+<div class="app" id="app">
 <header>
   <div class="top">
     <div class="tabs">
       <button class="tab on" data-tab="tv">TV Samsung</button>
       <button class="tab" data-tab="dec">Dekoder SF8008</button>
     </div>
-    <button class="all" id="all" aria-label="Włącz lub wyłącz TV i dekoder">⏻</button>
+    <button class="all" id="all" aria-label="Włącz lub wyłącz TV i dekoder"></button>
   </div>
   <div class="bar"><span><i class="dot" id="dot"></i><span id="stat">Nie połączono</span></span><button class="gear" id="gear" aria-label="Ustawienia">⚙</button></div>
 </header>
@@ -84,7 +86,7 @@ details .row{margin-top:10px}
     <label for="macTv">Adres MAC telewizora (do budzenia)</label>
     <input type="text" id="macTv" placeholder="uzupełni się sam po pierwszym połączeniu" autocomplete="off">
     <div class="seg"><button id="reTv">Połącz</button><button id="wakeTv">Obudź</button></div>
-    <p>Przy pierwszym połączeniu wybierz na TV „Zezwól”. Żeby TV dało się obudzić z sieci, włącz w nim: Ustawienia → Ogólne → Sieć → Ustawienia ekspertów → Włączanie za pomocą urządzenia mobilnego.</p>
+    <p>Port wpisywać nie trzeba – aplikacja sama używa portów Samsunga (8001/8002). Przy pierwszym połączeniu wybierz na TV „Zezwól”. Żeby TV dało się obudzić z sieci, włącz w nim: Ustawienia → Ogólne → Sieć → Ustawienia ekspertów → Włączanie za pomocą urządzenia mobilnego.</p>
   </div>
   <div id="setDec" style="display:none">
     <label>Sieć</label>
@@ -95,11 +97,18 @@ details .row{margin-top:10px}
     <input type="text" id="ipZt" inputmode="decimal" placeholder="np. 10.147.17.20" autocomplete="off">
     <label for="macDec">Adres MAC dekodera (opcjonalnie, do budzenia z głębokiego standby)</label>
     <input type="text" id="macDec" autocomplete="off">
-    <p>Pilot używa OpenWebif (port 80). Inny port dopisz po dwukropku, np. 192.168.1.60:8080.</p>
+    <p>Port wpisz tylko wtedy, gdy interfejs webowy dekodera (OpenWebif) działa na innym niż 80, np. 192.168.1.60:8080. Jeśli strona dekodera otwiera się w przeglądarce bez numeru portu, nic nie dopisuj.</p>
   </div>
   <div class="seg" style="margin-top:14px"><button id="chkUpd">Sprawdź aktualizacje</button></div>
   <p id="ver"></p>
 </div>
+
+<section id="tv" class="on" data-dev="tv"></section>
+<section id="dec" data-dev="dec"></section>
+</div>
+
+<div class="sheet" id="sheet" data-dev="tv"><div class="sheetin" id="sheetin"></div></div>
+<div class="toast" id="toast"></div>
 
 <div class="modal" id="upd"><div class="card">
   <h3 id="updT">Dostępna aktualizacja</h3><p id="updP"></p>
@@ -107,48 +116,86 @@ details .row{margin-top:10px}
   <div class="seg" id="updBtn"><button id="updNo">Później</button><button id="updYes" class="on">Aktualizuj</button></div>
 </div></div>
 
-<section id="tv" class="on" data-dev="tv"></section>
-<section id="dec" data-dev="dec"></section>
-</div>
-<div class="toast" id="toast"></div>
-
 <script>
 const $=s=>document.querySelector(s);
 const A=window.Android||new Proxy({},{get:()=>()=>undefined});
+const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 
-const row=(cells,n)=>`<div class="row" style="--n:${n||cells.length}">`+cells.map(c=>`<button class="k ${c[2]||''}" data-k="${c[1]}">${c[0]}</button>`).join('')+`</div>`;
-const pad=(u,d,l,r,o)=>`<div class="pad"><span></span><button data-k="${u}" data-rep="1">▲</button><span></span><button data-k="${l}" data-rep="1">◀</button><button class="okb" data-k="${o}">OK</button><button data-k="${r}" data-rep="1">▶</button><span></span><button data-k="${d}" data-rep="1">▼</button><span></span></div>`;
-const rock=(l,up,dn)=>`<div class="rock"><button data-k="${up}" data-rep="1">+</button><span>${l}</span><button data-k="${dn}" data-rep="1">−</button></div>`;
-const rockCh=(up,dn)=>`<div class="rock"><button data-k="${up}" data-rep="1">▲</button><span>Kanał</span><button data-k="${dn}" data-rep="1">▼</button></div>`;
-const nums=(f,prev,next)=>{let h='';for(let i=1;i<=9;i++)h+=`<button class="k num" data-k="${f(i)}">${i}</button>`;
-  return `<div class="row" style="--n:3">${h}${prev?`<button class="k num" data-k="${prev}">‹</button>`:'<span></span>'}<button class="k num" data-k="${f(0)}">0</button>${next?`<button class="k num" data-k="${next}">›</button>`:'<span></span>'}</div>`};
+/* ---------- ikony ---------- */
+const PW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M12 3.2v8"/><path d="M6.34 6.84A8 8 0 1 0 17.66 6.84"/></svg>';
+const EXP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
+const CMP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/></svg>';
+$('#all').innerHTML=PW.replace('<svg','<svg width="26" height="26"');
 
-const TV=
- `<div id="irRow"></div>`+
- row([['⏻','KEY_POWER','pw'],['Źródło','KEY_SOURCE','sm'],['Home','KEY_HOME','sm'],['Wycisz','KEY_MUTE','sm']])+
- row([['Wstecz','KEY_RETURN','sm'],['Wyjście','KEY_EXIT','sm'],['Menu','KEY_MENU','sm'],['Info','KEY_INFO','sm']])+
- pad('KEY_UP','KEY_DOWN','KEY_LEFT','KEY_RIGHT','KEY_ENTER')+
- row([['Przewodnik','KEY_GUIDE','sm'],['Narzędzia','KEY_TOOLS','sm'],['Lista kanałów','KEY_CH_LIST','sm']])+
- `<div class="mid">${rock('Głośn.','KEY_VOLUP','KEY_VOLDOWN')}<div class="stack"><button class="k sm" data-k="KEY_PRECH">Poprz. kanał</button><button class="k sm" data-k="KEY_MUTE">Wycisz</button></div>${rockCh('KEY_CHUP','KEY_CHDOWN')}</div>`+
- row([['','KEY_RED','rd'],['','KEY_GREEN','gn'],['','KEY_YELLOW','yl'],['','KEY_CYAN','bl']])+
- row([['⏪','KEY_REWIND'],['▶','KEY_PLAY'],['❚❚','KEY_PAUSE'],['⏩','KEY_FF'],['■','KEY_STOP']])+
- `<details><summary>Cyfry</summary>${nums(i=>'KEY_'+i)}</details>`+
- `<div class="row" style="--n:2"><button class="k net" data-app="netflix">NETFLIX</button><button class="k yt" data-app="youtube">▶ YouTube</button></div>`;
+/* ---------- budowanie przycisków ---------- */
+// komórka: [etykieta, klawisz, klasa, powtarzanie]; klawisz: '@akcja', '#aplikacja', '!ir' lub kod
+const btn=c=>{const k=String(c[1]);const a=k[0]==='@'?` data-act="${k.slice(1)}"`:k[0]==='#'?` data-app="${k.slice(1)}"`:k==='!ir'?' data-ir="1"':` data-k="${k}"`;
+  return `<button class="k ${c[2]||''}"${a}${c[3]?' data-rep="1"':''}>${c[0]}</button>`};
+const R=(cells,fr,cols)=>[`<div class="row" style="grid-template-columns:repeat(${cols||cells.length},1fr)">${cells.map(btn).join('')}</div>`,fr];
+const PAD=(u,d,l,r,o,fr)=>[`<div class="padw"><div class="pad"><span></span><button data-k="${u}" data-rep="1">▲</button><span></span><button data-k="${l}" data-rep="1">◀</button><button class="okb" data-k="${o}">OK</button><button data-k="${r}" data-rep="1">▶</button><span></span><button data-k="${d}" data-rep="1">▼</button><span></span></div></div>`,fr];
+const rock=(l,up,dn,a,b)=>`<div class="rock"><button data-k="${up}" data-rep="1">${a||'+'}</button><span>${l}</span><button data-k="${dn}" data-rep="1">${b||'−'}</button></div>`;
+const MID=(mid,fr,v1,v2,c1,c2)=>[`<div class="mid">${rock('Głośn.',v1,v2)}<div class="stack">${mid.map(btn).join('')}</div>${rock('Kanał',c1,c2,'▲','▼')}</div>`,fr];
+function build(el,rows){el.innerHTML=rows.map(r=>r[0]).join('');el.style.gridTemplateRows=rows.map(r=>r[1]+'fr').join(' ')}
 
+/* TV */
+const COL=(a,b,c,d)=>R([['',a,'rd'],['',b,'gn'],['',c,'yl'],['',d,'bl']],.55);
+function buildTv(){
+  const rows=[];
+  if(A.hasIr())rows.push(R([['IR · włącz/wyłącz podczerwienią','!ir','sm']],.8));
+  rows.push(
+    R([[PW,'KEY_POWER','pw'],['Źródło','KEY_SOURCE'],['Home','KEY_HOME'],['Wycisz','KEY_MUTE']],1),
+    R([['Wstecz','KEY_RETURN'],['Wyjście','KEY_EXIT'],['Menu','KEY_MENU'],['Info','KEY_INFO']],1),
+    PAD('KEY_UP','KEY_DOWN','KEY_LEFT','KEY_RIGHT','KEY_ENTER',3.3),
+    R([['Przewodnik','KEY_GUIDE'],['Narzędzia','KEY_TOOLS'],['Lista kan.','KEY_CH_LIST']],1),
+    MID([['Poprz. kanał','KEY_PRECH'],['Wycisz','KEY_MUTE']],2.3,'KEY_VOLUP','KEY_VOLDOWN','KEY_CHUP','KEY_CHDOWN'),
+    COL('KEY_RED','KEY_GREEN','KEY_YELLOW','KEY_CYAN'),
+    R([['◀◀','KEY_REWIND'],['▶','KEY_PLAY'],['❚❚','KEY_PAUSE'],['▶▶','KEY_FF'],['■','KEY_STOP']],1),
+    R([['123','@num'],['NETFLIX','#netflix','net'],['▶ YouTube','#youtube','yt']],1)
+  );
+  build($('#tv'),rows);
+}
+function buildSheet(){
+  let h='';for(let i=1;i<=9;i++)h+=btn([i,'KEY_'+i]);
+  h+=btn(['✕','@close'])+btn(['0','KEY_0'])+btn(['Wstecz','KEY_RETURN']);
+  $('#sheetin').innerHTML=h;
+}
+
+/* Dekoder: normalny i powiększony (kody Enigma2) */
 const E2={1:2,2:3,3:4,4:5,5:6,6:7,7:8,8:9,9:10,0:11};
-const DEC=
- row([['⏻','116','pw'],['Wycisz','113','sm'],['Pomoc','138','sm'],['Wstecz','158','sm']])+
- nums(i=>E2[i],'412','407')+
- row([['Menu','139','sm'],['Info','358','sm'],['Playlista','395','sm'],['Wyjście','174','sm']])+
- pad('103','108','105','106','352')+
- `<div class="mid">${rock('Głośn.','115','114')}<div class="stack"><button class="k sm" data-k="395">Playlista</button><button class="k sm" data-k="365">EPG</button></div>${rockCh('402','403')}</div>`+
- row([['','398','rd'],['','399','gn'],['','400','yl'],['','401','bl']])+
- row([['⏪','168'],['▶','207'],['❚❚','119'],['⏩','208']])+
- row([['Audio','392','sm'],['■','128'],['●','167','rec'],['Kontekst','438','sm']])+
- row([['TXT','388','sm'],['SUBT','370','sm'],['TV/Radio','377','sm'],['FAV','364','sm']]);
-
-$('#tv').innerHTML=TV; $('#dec').innerHTML=DEC;
-if(A.hasIr())$('#irRow').innerHTML=`<div class="row" style="--n:1"><button class="k sm" data-ir="1">⏻ Włącz/wyłącz podczerwienią (IR)</button></div>`;
+let big=store.get('decBig')==='1';
+function buildDec(){
+  const sz=[big?CMP:EXP,'@size'];
+  const dpad=[
+    R([['Menu',139],['▲',103,'g',1],['Exit',174]],1),
+    R([['◀',105,'g',1],['OK',352],['▶',106,'g',1]],1),
+    R([['Info',358],['▼',108,'g',1],['EPG',365]],1)
+  ];
+  let rows;
+  if(!big){
+    const n=[];for(let i=1;i<=9;i++)n.push([i,E2[i]]);n.push(['‹',412,'g'],[0,11],['›',407,'g']);
+    rows=[R([[PW,116,'pw'],['Wycisz',113],['Wstecz',158],sz],1)];
+    for(let i=0;i<12;i+=3)rows.push(R(n.slice(i,i+3),1));
+    rows.push(COL(398,399,400,401),...dpad,
+      R([['Vol−',114,'',1],['Vol+',115,'',1],['CH−',403,'',1],['CH+',402,'',1]],1),
+      R([['PVR',366],['TV',377],['Text',388],['Help',138]],1));
+  }else{
+    rows=[R([[PW,116,'pw'],['Wycisz',113],['Wstecz',158],sz],1),
+      R([[1,2],[2,3],[3,4],[4,5],[5,6],[6,7]],1),
+      R([[7,8],[8,9],[9,10],[0,11],['‹',412,'g'],['›',407,'g']],1)];
+    rows.push(COL(398,399,400,401),...dpad,
+      R([['Vol+',115,'',1],['Wycisz',113],['CH+',402,'',1]],1),
+      R([['Vol−',114,'',1],['History',158],['CH−',403,'',1]],1),
+      R([['◀◀',168],['▶',207],['❚❚',119],['▶▶',208]],1),
+      R([['|◀',165],['●',167,'rec'],['■',128],['▶|',163]],1),
+      R([['Text',388],['Audio',392],['Sub',370],['Video',393]],1),
+      R([['PVR',366],['TV',377],['Radio',385],['Help',138]],1),
+      R([['Setup',141],['Portal',150],['Sleep',142],['Timer',359]],1),
+      R([['F1',148],['F2',149],['Fav',364],['PIP',375]],1),
+      R([['Back',158],['Opt',357],['Context',438],['Aspect',372]],1));
+  }
+  build($('#dec'),rows);
+}
+buildTv();buildSheet();buildDec();
 
 /* ---------- stan i ustawienia ---------- */
 let tab='tv';
@@ -171,23 +218,33 @@ $('#mZt').onclick=()=>{cfg.decMode='zt';save();fill();A.decPing()};
 
 /* ---------- przyciski (z powtarzaniem po przytrzymaniu) ---------- */
 let rep=null,hold=null;
+const sheet=v=>$('#sheet').classList.toggle('open',v);
 function fire(b){
+  if(b.dataset.act){
+    const a=b.dataset.act;
+    if(a==='size'){big=!big;store.set('decBig',big?'1':'0');buildDec()}
+    else if(a==='num')sheet(true);
+    else if(a==='close')sheet(false);
+    return;
+  }
   if(b.dataset.ir){if(!A.irPower())toast('Nie udało się wysłać IR');return}
   if(b.dataset.app){A.tvApp(b.dataset.app);return}
-  const k=b.dataset.k,dev=b.closest('section').dataset.dev;
+  const k=b.dataset.k,dev=b.closest('[data-dev]').dataset.dev;
   if(dev==='tv')(k==='KEY_POWER')?A.tvPower():A.tvKey(k);
   else (k==='116')?A.decPower():A.decKey(k);
 }
 function stop(){clearTimeout(hold);clearInterval(rep);document.querySelectorAll('.on[data-k]').forEach(x=>x.classList.remove('on'))}
 document.addEventListener('pointerdown',e=>{
-  const b=e.target.closest('[data-k],[data-app],[data-ir]');if(!b)return;
+  if(e.target.id==='sheet'){sheet(false);return}
+  const b=e.target.closest('[data-k],[data-app],[data-ir],[data-act]');if(!b)return;
   b.classList.add('on');A.haptic();fire(b);
   if(b.dataset.rep){hold=setTimeout(()=>{rep=setInterval(()=>fire(b),120)},350)}
 });
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,stop));
 document.addEventListener('contextmenu',e=>e.preventDefault());
+$('#all').onpointerdown=()=>{A.haptic();A.tvPower();A.decPower();toast('TV i dekoder: włącz/wyłącz')};
 
-/* ---------- karty ---------- */
+/* ---------- karty i ustawienia ---------- */
 function showTab(t){
   tab=t;document.body.dataset.tab=t;
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
@@ -195,9 +252,8 @@ function showTab(t){
   $('#setTv').style.display=t==='tv'?'block':'none';$('#setDec').style.display=t==='dec'?'block':'none';
   paint();if(t==='dec')A.decPing();
 }
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-$('#all').onpointerdown=()=>{A.haptic();A.tvPower();A.decPower();toast('TV i dekoder: włącz/wyłącz')};
-$('#gear').onclick=()=>$('#set').classList.toggle('open');
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{$('#app').classList.remove('st');showTab(b.dataset.tab)});
+$('#gear').onclick=()=>{const a=$('#app');a.classList.toggle('st');$('#set').classList.toggle('open',a.classList.contains('st'))};
 
 /* ---------- aktualizacje ---------- */
 $('#ver').textContent='Wersja aplikacji: '+(A.version()||'—');
