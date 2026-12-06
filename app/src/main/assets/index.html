@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Pilot</title>
+<style>
+:root{--bg:#14161a;--pan:#1f2227;--key:#2b2f36;--txt:#e8eaed;--dim:#8b919b;--ac:#3a9bff;--ok:#38c172;--bad:#e5484d}
+body[data-tab=dec]{--ac:#ff7a3d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:500 15px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:440px;margin:0 auto;padding:0 12px 24px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px}
+.top{display:flex;gap:8px;align-items:stretch}
+.tabs{flex:1;display:flex;gap:6px;background:var(--pan);padding:5px;border-radius:16px}
+.tab{flex:1;border:0;border-radius:12px;padding:12px 6px;background:transparent;color:var(--dim);font:inherit;font-weight:600}
+.tab.on{background:var(--ac);color:#fff}
+.all{width:52px;border:0;border-radius:16px;background:#c8372d;color:#fff;font-size:22px;touch-action:manipulation;box-shadow:0 2px 0 #0c0d10}
+.all:active,.all.on{filter:brightness(1.3);transform:scale(.96)}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 0;color:var(--dim);font-size:13px}
+.bar>span{flex:1;min-width:0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--dim);margin-right:7px}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.wait{background:#f5a524}
+.gear{border:0;background:transparent;color:var(--txt);font-size:20px;padding:4px 8px}
+.set{display:none;background:var(--pan);border-radius:16px;padding:12px;margin:8px 0;font-size:13px;color:var(--dim)}
+.set.open{display:block}
+.set label{display:block;margin:10px 0 4px}
+.set input[type=text]{width:100%;padding:11px;border-radius:10px;border:1px solid #3a3f48;background:var(--bg);color:var(--txt);font:inherit;user-select:text;-webkit-user-select:text}
+.seg{display:flex;gap:6px;margin-top:8px}
+.seg button{flex:1;border:1px solid #3a3f48;background:var(--bg);color:var(--txt);border-radius:10px;padding:11px;font:inherit}
+.seg button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.set p{margin:8px 0 0;line-height:1.4}
+section{display:none;padding-top:6px}
+section.on{display:block}
+.row{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px;margin-bottom:8px}
+.k{border:0;border-radius:14px;background:var(--key);color:var(--txt);font:inherit;min-height:48px;padding:6px 4px;box-shadow:0 2px 0 #0c0d10;touch-action:manipulation}
+.k.on,.k:active{transform:translateY(1px) scale(.97);filter:brightness(1.35)}
+.k.pw{background:#c8372d;color:#fff}
+.k.sm{font-size:13px;min-height:42px}
+.k.rd{background:#d9532b}.k.gn{background:#2f9e57}.k.yl{background:#d9b72b}.k.bl{background:#3a8fe0}.k.rec{color:#ff5a4d}
+.k.net{color:#e50914;font-weight:800;letter-spacing:.5px}.k.yt{font-weight:700}
+.k.num{border-radius:50%;aspect-ratio:1;min-height:0;font-size:20px;background:#3b4048;width:100%;max-width:74px;justify-self:center}
+.pad{width:230px;height:230px;margin:10px auto 14px;border-radius:50%;background:var(--ac);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center;box-shadow:inset 0 0 40px rgba(0,0,0,.25)}
+.pad button{border:0;background:transparent;color:#0a1a2b;font-size:26px;width:100%;height:100%;border-radius:50%;touch-action:manipulation}
+.pad button:active,.pad button.on{background:rgba(255,255,255,.28)}
+.pad .okb{width:82px;height:82px;border:2px solid rgba(10,26,43,.55);font-size:19px;font-weight:700}
+.mid{display:grid;grid-template-columns:76px 1fr 76px;gap:8px;margin-bottom:8px}
+.rock{background:var(--key);border-radius:38px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 2px 0 #0c0d10}
+.rock button{flex:1;border:0;background:transparent;color:var(--txt);font-size:26px;min-height:62px;touch-action:manipulation}
+.rock button:active,.rock button.on{background:#444a54}
+.rock span{text-align:center;color:var(--dim);font-size:13px;padding:2px 0}
+.stack{display:flex;flex-direction:column;gap:8px;justify-content:center}
+details{margin-bottom:8px}
+summary{list-style:none;text-align:center;padding:12px;background:var(--pan);border-radius:14px;color:var(--dim)}
+summary::-webkit-details-marker{display:none}
+details .row{margin-top:10px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;color:#fff;padding:9px 14px;border-radius:12px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+.modal{display:none;position:fixed;inset:0;background:#000a;z-index:20;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.card{background:var(--pan);border-radius:20px;padding:20px;width:100%;max-width:360px}
+.card h3{margin:0 0 8px;font-size:18px}.card p{margin:0 0 14px;color:var(--dim);font-size:14px;line-height:1.4}
+.pb{height:8px;background:var(--key);border-radius:4px;overflow:hidden;margin-bottom:14px}.pb i{display:block;height:100%;width:0;background:var(--ac)}
+.card .seg button.on{background:#38c172;border-color:#38c172}
+</style>
+</head>
+<body data-tab="tv">
+<div class="app">
+<header>
+  <div class="top">
+    <div class="tabs">
+      <button class="tab on" data-tab="tv">TV Samsung</button>
+      <button class="tab" data-tab="dec">Dekoder SF8008</button>
+    </div>
+    <button class="all" id="all" aria-label="Włącz lub wyłącz TV i dekoder">⏻</button>
+  </div>
+  <div class="bar"><span><i class="dot" id="dot"></i><span id="stat">Nie połączono</span></span><button class="gear" id="gear" aria-label="Ustawienia">⚙</button></div>
+</header>
+
+<div class="set" id="set">
+  <div id="setTv">
+    <label for="ipTv">Adres IP telewizora</label>
+    <input type="text" id="ipTv" inputmode="decimal" placeholder="np. 192.168.1.50" autocomplete="off">
+    <label for="macTv">Adres MAC telewizora (do budzenia)</label>
+    <input type="text" id="macTv" placeholder="uzupełni się sam po pierwszym połączeniu" autocomplete="off">
+    <div class="seg"><button id="reTv">Połącz</button><button id="wakeTv">Obudź</button></div>
+    <p>Przy pierwszym połączeniu wybierz na TV „Zezwól”. Żeby TV dało się obudzić z sieci, włącz w nim: Ustawienia → Ogólne → Sieć → Ustawienia ekspertów → Włączanie za pomocą urządzenia mobilnego.</p>
+  </div>
+  <div id="setDec" style="display:none">
+    <label>Sieć</label>
+    <div class="seg" style="margin-top:0"><button id="mHome">Domowa</button><button id="mZt">ZeroTier</button></div>
+    <label for="ipHome">Adres IP dekodera – sieć domowa</label>
+    <input type="text" id="ipHome" inputmode="decimal" placeholder="np. 192.168.1.60" autocomplete="off">
+    <label for="ipZt">Adres IP dekodera – ZeroTier</label>
+    <input type="text" id="ipZt" inputmode="decimal" placeholder="np. 10.147.17.20" autocomplete="off">
+    <label for="macDec">Adres MAC dekodera (opcjonalnie, do budzenia z głębokiego standby)</label>
+    <input type="text" id="macDec" autocomplete="off">
+    <p>Pilot używa OpenWebif (port 80). Inny port dopisz po dwukropku, np. 192.168.1.60:8080.</p>
+  </div>
+  <div class="seg" style="margin-top:14px"><button id="chkUpd">Sprawdź aktualizacje</button></div>
+  <p id="ver"></p>
+</div>
+
+<div class="modal" id="upd"><div class="card">
+  <h3 id="updT">Dostępna aktualizacja</h3><p id="updP"></p>
+  <div class="pb" id="updB" style="display:none"><i id="updI"></i></div>
+  <div class="seg" id="updBtn"><button id="updNo">Później</button><button id="updYes" class="on">Aktualizuj</button></div>
+</div></div>
+
+<section id="tv" class="on" data-dev="tv"></section>
+<section id="dec" data-dev="dec"></section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const A=window.Android||new Proxy({},{get:()=>()=>undefined});
+
+const row=(cells,n)=>`<div class="row" style="--n:${n||cells.length}">`+cells.map(c=>`<button class="k ${c[2]||''}" data-k="${c[1]}">${c[0]}</button>`).join('')+`</div>`;
+const pad=(u,d,l,r,o)=>`<div class="pad"><span></span><button data-k="${u}" data-rep="1">▲</button><span></span><button data-k="${l}" data-rep="1">◀</button><button class="okb" data-k="${o}">OK</button><button data-k="${r}" data-rep="1">▶</button><span></span><button data-k="${d}" data-rep="1">▼</button><span></span></div>`;
+const rock=(l,up,dn)=>`<div class="rock"><button data-k="${up}" data-rep="1">+</button><span>${l}</span><button data-k="${dn}" data-rep="1">−</button></div>`;
+const rockCh=(up,dn)=>`<div class="rock"><button data-k="${up}" data-rep="1">▲</button><span>Kanał</span><button data-k="${dn}" data-rep="1">▼</button></div>`;
+const nums=(f,prev,next)=>{let h='';for(let i=1;i<=9;i++)h+=`<button class="k num" data-k="${f(i)}">${i}</button>`;
+  return `<div class="row" style="--n:3">${h}${prev?`<button class="k num" data-k="${prev}">‹</button>`:'<span></span>'}<button class="k num" data-k="${f(0)}">0</button>${next?`<button class="k num" data-k="${next}">›</button>`:'<span></span>'}</div>`};
+
+const TV=
+ `<div id="irRow"></div>`+
+ row([['⏻','KEY_POWER','pw'],['Źródło','KEY_SOURCE','sm'],['Home','KEY_HOME','sm'],['Wycisz','KEY_MUTE','sm']])+
+ row([['Wstecz','KEY_RETURN','sm'],['Wyjście','KEY_EXIT','sm'],['Menu','KEY_MENU','sm'],['Info','KEY_INFO','sm']])+
+ pad('KEY_UP','KEY_DOWN','KEY_LEFT','KEY_RIGHT','KEY_ENTER')+
+ row([['Przewodnik','KEY_GUIDE','sm'],['Narzędzia','KEY_TOOLS','sm'],['Lista kanałów','KEY_CH_LIST','sm']])+
+ `<div class="mid">${rock('Głośn.','KEY_VOLUP','KEY_VOLDOWN')}<div class="stack"><button class="k sm" data-k="KEY_PRECH">Poprz. kanał</button><button class="k sm" data-k="KEY_MUTE">Wycisz</button></div>${rockCh('KEY_CHUP','KEY_CHDOWN')}</div>`+
+ row([['','KEY_RED','rd'],['','KEY_GREEN','gn'],['','KEY_YELLOW','yl'],['','KEY_CYAN','bl']])+
+ row([['⏪','KEY_REWIND'],['▶','KEY_PLAY'],['❚❚','KEY_PAUSE'],['⏩','KEY_FF'],['■','KEY_STOP']])+
+ `<details><summary>Cyfry</summary>${nums(i=>'KEY_'+i)}</details>`+
+ `<div class="row" style="--n:2"><button class="k net" data-app="netflix">NETFLIX</button><button class="k yt" data-app="youtube">▶ YouTube</button></div>`;
+
+const E2={1:2,2:3,3:4,4:5,5:6,6:7,7:8,8:9,9:10,0:11};
+const DEC=
+ row([['⏻','116','pw'],['Wycisz','113','sm'],['Pomoc','138','sm'],['Wstecz','158','sm']])+
+ nums(i=>E2[i],'412','407')+
+ row([['Menu','139','sm'],['Info','358','sm'],['Playlista','395','sm'],['Wyjście','174','sm']])+
+ pad('103','108','105','106','352')+
+ `<div class="mid">${rock('Głośn.','115','114')}<div class="stack"><button class="k sm" data-k="395">Playlista</button><button class="k sm" data-k="365">EPG</button></div>${rockCh('402','403')}</div>`+
+ row([['','398','rd'],['','399','gn'],['','400','yl'],['','401','bl']])+
+ row([['⏪','168'],['▶','207'],['❚❚','119'],['⏩','208']])+
+ row([['Audio','392','sm'],['■','128'],['●','167','rec'],['Kontekst','438','sm']])+
+ row([['TXT','388','sm'],['SUBT','370','sm'],['TV/Radio','377','sm'],['FAV','364','sm']]);
+
+$('#tv').innerHTML=TV; $('#dec').innerHTML=DEC;
+if(A.hasIr())$('#irRow').innerHTML=`<div class="row" style="--n:1"><button class="k sm" data-ir="1">⏻ Włącz/wyłącz podczerwienią (IR)</button></div>`;
+
+/* ---------- stan i ustawienia ---------- */
+let tab='tv';
+let cfg=Object.assign({tvIp:'',tvMac:'',decHome:'',decZt:'',decMac:'',decMode:'home'},JSON.parse(A.getCfg()||'{}'));
+const state={tv:['','Nie połączono'],dec:['','Nie sprawdzono']};
+function paint(){const s=state[tab];$('#dot').className='dot '+s[0];$('#stat').textContent=s[1]}
+window.onStatus=(d,c,t)=>{state[d]=[c,t];if(d===tab)paint()};
+function fill(){$('#ipTv').value=cfg.tvIp;$('#macTv').value=cfg.tvMac;$('#ipHome').value=cfg.decHome;$('#ipZt').value=cfg.decZt;$('#macDec').value=cfg.decMac;
+  $('#mHome').classList.toggle('on',cfg.decMode!=='zt');$('#mZt').classList.toggle('on',cfg.decMode==='zt')}
+window.onCfg=j=>{try{Object.assign(cfg,JSON.parse(j))}catch(e){};fill()};
+const save=()=>A.setCfg(JSON.stringify(cfg));
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
+
+[['#ipTv','tvIp'],['#macTv','tvMac'],['#ipHome','decHome'],['#ipZt','decZt'],['#macDec','decMac']].forEach(([s,k])=>{
+  $(s).onchange=e=>{cfg[k]=e.target.value.trim();save();if(k.startsWith('dec')&&k!=='decMac')A.decPing()}});
+$('#reTv').onclick=()=>{save();A.tvConnect()};
+$('#wakeTv').onclick=()=>{save();A.tvWake()};
+$('#mHome').onclick=()=>{cfg.decMode='home';save();fill();A.decPing()};
+$('#mZt').onclick=()=>{cfg.decMode='zt';save();fill();A.decPing()};
+
+/* ---------- przyciski (z powtarzaniem po przytrzymaniu) ---------- */
+let rep=null,hold=null;
+function fire(b){
+  if(b.dataset.ir){if(!A.irPower())toast('Nie udało się wysłać IR');return}
+  if(b.dataset.app){A.tvApp(b.dataset.app);return}
+  const k=b.dataset.k,dev=b.closest('section').dataset.dev;
+  if(dev==='tv')(k==='KEY_POWER')?A.tvPower():A.tvKey(k);
+  else (k==='116')?A.decPower():A.decKey(k);
+}
+function stop(){clearTimeout(hold);clearInterval(rep);document.querySelectorAll('.on[data-k]').forEach(x=>x.classList.remove('on'))}
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('[data-k],[data-app],[data-ir]');if(!b)return;
+  b.classList.add('on');A.haptic();fire(b);
+  if(b.dataset.rep){hold=setTimeout(()=>{rep=setInterval(()=>fire(b),120)},350)}
+});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,stop));
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- karty ---------- */
+function showTab(t){
+  tab=t;document.body.dataset.tab=t;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  $('#tv').classList.toggle('on',t==='tv');$('#dec').classList.toggle('on',t==='dec');
+  $('#setTv').style.display=t==='tv'?'block':'none';$('#setDec').style.display=t==='dec'?'block':'none';
+  paint();if(t==='dec')A.decPing();
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('#all').onpointerdown=()=>{A.haptic();A.tvPower();A.decPower();toast('TV i dekoder: włącz/wyłącz')};
+$('#gear').onclick=()=>$('#set').classList.toggle('open');
+
+/* ---------- aktualizacje ---------- */
+$('#ver').textContent='Wersja aplikacji: '+(A.version()||'—');
+let manualUpd=false;
+const showUpd=(show)=>$('#upd').classList.toggle('open',show);
+window.onUpdate=o=>{
+  if(o.state==='new'){
+    $('#updT').textContent='Dostępna aktualizacja '+o.ver;
+    $('#updP').textContent='Pobrać i zainstalować teraz?'+(o.size?' ('+(o.size/1048576).toFixed(1)+' MB)':'');
+    $('#updB').style.display='none';$('#updBtn').style.display='flex';showUpd(true);
+  }else if(o.state==='none'){if(manualUpd)toast('Masz najnowszą wersję')}
+  else if(o.state==='error'){if(manualUpd||$('#upd').classList.contains('open')){toast(o.msg||'Błąd aktualizacji');showUpd(false)}}
+  else if(o.state==='perm'){$('#updP').textContent='Zezwól aplikacji Pilot na instalowanie aplikacji, wróć tu i dotknij Aktualizuj.'}
+  else if(o.state==='dl'){$('#updBtn').style.display='none';$('#updB').style.display='block';$('#updI').style.width=o.pct+'%';$('#updP').textContent='Pobieranie… '+o.pct+'%'}
+  else if(o.state==='installing'){$('#updP').textContent='Instalowanie… jeśli pojawi się okno systemu, zatwierdź.'}
+};
+$('#updNo').onclick=()=>showUpd(false);
+$('#updYes').onclick=()=>A.startUpdate();
+$('#chkUpd').onclick=()=>{manualUpd=true;A.checkUpdate(true)};
+
+fill();showTab('tv');A.ready();
+</script>
+</body>
+</html>
