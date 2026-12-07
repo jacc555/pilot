@@ -74,7 +74,7 @@ class Remote(
     }
 
     // ---------- ustawienia ----------
-    private val keys = listOf("tvIp", "tvMac", "decHome", "decZt", "decMac", "decMode")
+    private val keys = listOf("tvIp", "tvMac", "decHome", "decZt", "decMac", "decMode", "tvClean")
     private fun tvIp(): String = (prefs.getString("tvIp", "") ?: "").trim().substringBefore(':')
     private fun cfg(k: String): String = prefs.getString(k, if (k == "decMode") "auto" else "") ?: ""
 
@@ -189,9 +189,11 @@ class Remote(
 
     private fun afterConnect() {
         val power = fetchInfo()
-        if (wakeUntil > 0) {
+        val woke = wakeUntil > 0
+        if (woke) {
             wakeUntil = 0
             if (power == "standby") tvKey("KEY_POWER")
+            if (cfg("tvClean") != "0") scheduleClean()
         }
         pending?.let { pending = null; sendRaw(it) }
     }
@@ -201,12 +203,21 @@ class Remote(
         return if (connected && w != null) w.send(s) else false
     }
 
+    private fun keyJson(k: String): String = JSONObject().put("method", "ms.remote.control").put(
+        "params", JSONObject().put("Cmd", "Click").put("DataOfCmd", k)
+            .put("Option", "false").put("TypeOfRemote", "SendRemoteKey")
+    ).toString()
+
     fun tvKey(k: String) {
-        val m = JSONObject().put("method", "ms.remote.control").put(
-            "params", JSONObject().put("Cmd", "Click").put("DataOfCmd", k)
-                .put("Option", "false").put("TypeOfRemote", "SendRemoteKey")
-        ).toString()
+        val m = keyJson(k)
         if (!sendRaw(m)) { pending = m; connect(true) }
+    }
+
+    /** Po obudzeniu TV: kilka razy "Wyjście" w odstępach, żeby zamknąć okno błędu i pasek Smart Hub. */
+    private fun scheduleClean() {
+        for (sec in listOf(2L, 5L, 8L, 11L, 15L)) {
+            loop.schedule({ if (connected) sendRaw(keyJson("KEY_EXIT")) }, sec, TimeUnit.SECONDS)
+        }
     }
 
     private val appIds = mapOf(
