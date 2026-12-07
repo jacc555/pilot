@@ -132,7 +132,7 @@ $('#all').innerHTML=PW.replace('<svg','<svg width="26" height="26"');
 
 /* ---------- budowanie przycisków ---------- */
 // komórka: [etykieta, klawisz, klasa, powtarzanie]; klawisz: '@akcja', '#aplikacja', '!ir' lub kod
-const btn=c=>{const k=String(c[1]);const a=k[0]==='@'?` data-act="${k.slice(1)}"`:k[0]==='#'?` data-app="${k.slice(1)}"`:k==='!ir'?' data-ir="1"':` data-k="${k}"`;
+const btn=c=>{const k=String(c[1]);if(k==='_')return '<span></span>';const a=k[0]==='@'?` data-act="${k.slice(1)}"`:k[0]==='#'?` data-app="${k.slice(1)}"`:k==='!ir'?' data-ir="1"':` data-k="${k}"`;
   return `<button class="k ${c[2]||''}"${a}${c[3]?' data-rep="1"':''}>${c[0]}</button>`};
 const R=(cells,fr,cols)=>[`<div class="row" style="grid-template-columns:repeat(${cols||cells.length},1fr)">${cells.map(btn).join('')}</div>`,fr];
 const PAD=(u,d,l,r,o,fr)=>[`<div class="padw"><div class="pad"><span></span><button data-k="${u}" data-rep="1">▲</button><span></span><button data-k="${l}" data-rep="1">◀</button><button class="okb" data-k="${o}">OK</button><button data-k="${r}" data-rep="1">▶</button><span></span><button data-k="${d}" data-rep="1">▼</button><span></span></div></div>`,fr];
@@ -153,7 +153,7 @@ function buildTv(){
     MID([['Poprz. kanał','KEY_PRECH'],['Wycisz','KEY_MUTE']],2.3,'KEY_VOLUP','KEY_VOLDOWN','KEY_CHUP','KEY_CHDOWN'),
     COL('KEY_RED','KEY_GREEN','KEY_YELLOW','KEY_CYAN'),
     R([['◀◀','KEY_REWIND'],['▶','KEY_PLAY'],['❚❚','KEY_PAUSE'],['▶▶','KEY_FF'],['■','KEY_STOP']],1),
-    R([['123','@num'],['NETFLIX','#netflix','net'],['▶ YouTube','#youtube','yt']],1)
+    R([['123','@num'],['','_'],['▶ YouTube','#youtube','yt']],1)
   );
   build($('#tv'),rows);
 }
