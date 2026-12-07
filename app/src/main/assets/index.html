@@ -27,6 +27,8 @@ header{flex:none;padding:6px 0 4px}
 .app.st section{display:none!important}
 .set label{display:block;margin:10px 0 4px}
 .set input[type=text]{width:100%;padding:11px;border-radius:10px;border:1px solid #3a3f48;background:var(--bg);color:var(--txt);font:inherit;font-size:14px;user-select:text;-webkit-user-select:text}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;color:var(--txt);line-height:1.35}
+.chk input{width:20px;height:20px;flex:none;margin:0}
 .seg{display:flex;gap:6px;margin-top:8px}
 .seg button{flex:1;border:1px solid #3a3f48;background:var(--bg);color:var(--txt);border-radius:10px;padding:11px;font:inherit}
 .seg button.on{background:var(--ac);border-color:var(--ac);color:#fff}
@@ -85,6 +87,7 @@ section.on{display:grid;gap:5px}
     <input type="text" id="ipTv" inputmode="decimal" placeholder="np. 192.168.1.50" autocomplete="off">
     <label for="macTv">Adres MAC telewizora (do budzenia)</label>
     <input type="text" id="macTv" placeholder="uzupełni się sam po pierwszym połączeniu" autocomplete="off">
+    <label class="chk"><input type="checkbox" id="clean"><span>Po obudzeniu TV zamknij okna i pasek aplikacji (wysyła kilka razy „Wyjście”)</span></label>
     <div class="seg"><button id="reTv">Połącz</button><button id="wakeTv">Obudź</button></div>
     <p>Port wpisywać nie trzeba – aplikacja sama używa portów Samsunga (8001/8002). Przy pierwszym połączeniu wybierz na TV „Zezwól”. Żeby TV dało się obudzić z sieci, włącz w nim: Ustawienia → Ogólne → Sieć → Ustawienia ekspertów → Włączanie za pomocą urządzenia mobilnego.</p>
   </div>
@@ -199,11 +202,11 @@ buildTv();buildSheet();buildDec();
 
 /* ---------- stan i ustawienia ---------- */
 let tab='tv';
-let cfg=Object.assign({tvIp:'',tvMac:'',decHome:'',decZt:'',decMac:'',decMode:'auto'},JSON.parse(A.getCfg()||'{}'));
+let cfg=Object.assign({tvIp:'',tvMac:'',decHome:'',decZt:'',decMac:'',decMode:'auto',tvClean:'1'},JSON.parse(A.getCfg()||'{}'));
 const state={tv:['','Nie połączono'],dec:['','Nie sprawdzono']};
 function paint(){const s=state[tab];$('#dot').className='dot '+s[0];$('#stat').textContent=s[1]}
 window.onStatus=(d,c,t)=>{if(d==='all'){toast(t);return}state[d]=[c,t];if(d===tab)paint()};
-function fill(){$('#ipTv').value=cfg.tvIp;$('#macTv').value=cfg.tvMac;$('#ipHome').value=cfg.decHome;$('#ipZt').value=cfg.decZt;$('#macDec').value=cfg.decMac;
+function fill(){$('#clean').checked=cfg.tvClean!=='0';$('#ipTv').value=cfg.tvIp;$('#macTv').value=cfg.tvMac;$('#ipHome').value=cfg.decHome;$('#ipZt').value=cfg.decZt;$('#macDec').value=cfg.decMac;
   $('#mAuto').classList.toggle('on',cfg.decMode==='auto');$('#mHome').classList.toggle('on',cfg.decMode==='home');$('#mZt').classList.toggle('on',cfg.decMode==='zt')}
 window.onCfg=j=>{try{Object.assign(cfg,JSON.parse(j))}catch(e){};fill()};
 const save=()=>A.setCfg(JSON.stringify(cfg));
@@ -211,6 +214,7 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show')
 
 [['#ipTv','tvIp'],['#macTv','tvMac'],['#ipHome','decHome'],['#ipZt','decZt'],['#macDec','decMac']].forEach(([s,k])=>{
   $(s).onchange=e=>{cfg[k]=e.target.value.trim();save();if(k.startsWith('dec')&&k!=='decMac')A.decPing()}});
+$('#clean').onchange=e=>{cfg.tvClean=e.target.checked?'1':'0';save()};
 $('#reTv').onclick=()=>{save();A.tvConnect()};
 $('#wakeTv').onclick=()=>{save();A.tvWake()};
 $('#mAuto').onclick=()=>{cfg.decMode='auto';save();fill();A.decPing()};
